@@ -151,11 +151,16 @@ async def lifespan(app: FastAPI):
     logger.info("Shutting down...")
 
 
+# The API docs are for development only. Without openapi_url, /docs and /redoc
+# are off too.
+docs_urls = {} if settings.environment == "development" else {"openapi_url": None}
+
 app = FastAPI(
     title=settings.app_name,
     description="API for traffic network analysis and route optimization",
     version=settings.app_version,
     lifespan=lifespan,
+    **docs_urls,
 )
 
 # Services live on the app state so tests can swap them.
@@ -197,7 +202,6 @@ async def root():
     return {
         "status": "ok",
         "service": "BlueCity Traffic Analysis API",
-        "version": settings.app_version,
     }
 
 

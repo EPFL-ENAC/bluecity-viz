@@ -1,7 +1,6 @@
 """Route calculation endpoints."""
 
 import logging
-import traceback
 from typing import Callable, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -128,12 +127,7 @@ def get_graph_info(
     Returns:
         Graph statistics and sample node IDs for testing
     """
-    try:
-        return _area(area_id).graph_info()
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    return _area(area_id).graph_info()
 
 
 @router.post("/calculate", response_model=RouteResponse)
@@ -147,16 +141,11 @@ def calculate_routes(request: RouteRequest):
     Returns:
         Calculated routes with paths and metadata
     """
-    try:
-        routes = _area(request.area_id).calculate_routes(
-            pairs=request.pairs,
-            weight=request.weight,
-        )
-        return RouteResponse(routes=routes)
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    routes = _area(request.area_id).calculate_routes(
+        pairs=request.pairs,
+        weight=request.weight,
+    )
+    return RouteResponse(routes=routes)
 
 
 @router.post(
@@ -195,15 +184,10 @@ def recalculate_routes(request: RecalculateRequest) -> dict:
             "Server-Timing": ", ".join(f"{name};dur={ms:.1f}" for name, ms in phases.items())
         }
         return Response(dump_json(result), media_type="application/json", headers=headers)
-    except HTTPException:
-        raise
     except AreaNotReady as e:
         raise _not_ready(e) from e
     except NoPopulationData as e:
         raise _no_population(e) from e
-    except Exception as e:
-        logger.error("Recalculate error: %s\n%s", e, traceback.format_exc())
-        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get(
@@ -268,14 +252,10 @@ def get_baseline(
             lambda: area.baseline_payload(n, node_weighting, iterations),
         )
         return _json_or_304(request, data, etag, "no-cache")
-    except HTTPException:
-        raise
     except AreaNotReady as e:
         raise _not_ready(e) from e
     except NoPopulationData as e:
         raise _no_population(e) from e
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.post("/random-pairs", response_model=List[NodePair])
@@ -294,34 +274,29 @@ def generate_random_pairs(request: RandomPairsRequest):
     Returns:
         List of node pairs
     """
-    try:
-        # Clear route cache when generating new pairs
-        graph_service.clear_route_cache(request.area_id)
+    # Clear route cache when generating new pairs
+    graph_service.clear_route_cache(request.area_id)
 
-        if request.sampling_method == "research":
-            from app.services.sampling import (
-                SamplingConfig,
-                generate_research_based_pairs_mirror,
-            )
+    if request.sampling_method == "research":
+        from app.services.sampling import (
+            SamplingConfig,
+            generate_research_based_pairs_mirror,
+        )
 
-            config = request.sampling_config or SamplingConfig()
-            pairs = generate_research_based_pairs_mirror(
-                _area(request.area_id).mirror,
-                n_pairs=request.count,
-                config=config,
-                seed=request.seed or 42,
-            ).pairs.to_nodepairs()
-        else:
-            pairs = _area(request.area_id).generate_random_pairs(
-                count=request.count,
-                seed=request.seed,
-                radius_km=request.radius_km,
-            )
-        return pairs
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        config = request.sampling_config or SamplingConfig()
+        pairs = generate_research_based_pairs_mirror(
+            _area(request.area_id).mirror,
+            n_pairs=request.count,
+            config=config,
+            seed=request.seed or 42,
+        ).pairs.to_nodepairs()
+    else:
+        pairs = _area(request.area_id).generate_random_pairs(
+            count=request.count,
+            seed=request.seed,
+            radius_km=request.radius_km,
+        )
+    return pairs
 
 
 @router.post("/clear-cache")
@@ -341,8 +316,6 @@ def clear_cache(
         return {"status": "ok", "message": "Cache cleared"}
     except AreaNotLoaded:
         raise HTTPException(status_code=404, detail={"code": "area_not_loaded"}) from None
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/habitat-geojson")
@@ -353,13 +326,10 @@ def get_habitat_geojson(request: Request):
     The graph does not change while the process runs, so the payload is built
     once and served from bytes with an ETag.
     """
-    try:
 
-        def build():
-            with graph_service.lock:
-                return habitat_geojson(graph_service.graph)
+    def build():
+        with graph_service.lock:
+            return habitat_geojson(graph_service.graph)
 
-        data, etag = _cached_json("habitat-geojson", build)
-        return _json_or_304(request, data, etag, STATIC_CACHE_CONTROL)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    data, etag = _cached_json("habitat-geojson", build)
+    return _json_or_304(request, data, etag, STATIC_CACHE_CONTROL)

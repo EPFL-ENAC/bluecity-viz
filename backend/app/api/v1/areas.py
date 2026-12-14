@@ -220,7 +220,7 @@ def get_area_edges(area_id: str, request: Request):
     def missing():
         # Every area gets its rows at build time, the default one too, so
         # reaching this is a bug and an empty network on screen would hide it.
-        raise HTTPException(status_code=500, detail=f"area {area_id!r} has no edge payload")
+        raise RuntimeError(f"area {area_id!r} has no edge payload")
 
     data, etag = area.payloads.get_or_build("edges", missing)
     return _json_or_304(request, data, etag, "public, max-age=86400")

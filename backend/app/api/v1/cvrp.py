@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.models.cvrp import CVRPRequest, CVRPSolveResponse, WasteType
 from app.rate_limit import rate_limit
-from app.services.cvrp_service import CVRPService
+from app.services.cvrp_service import CVRPNotReady, CVRPService, WasteTypeNotAvailable
 
 router = APIRouter(prefix="/cvrp", tags=["cvrp"])
 
@@ -27,8 +27,7 @@ async def get_centroids(
     if not service.is_ready(waste_type):
         raise HTTPException(
             status_code=404,
-            detail=f"Waste type '{waste_type}' not available. "
-            f"Service may not be initialized or CSV not found.",
+            detail=f"Waste type '{waste_type}' is not available",
         )
     return service.get_centroids_geojson(waste_type)
 
@@ -49,7 +48,7 @@ async def solve_cvrp(
     """
     try:
         return await service.solve(request)
-    except ValueError as exc:
+    except WasteTypeNotAvailable as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except RuntimeError as exc:
+    except CVRPNotReady as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc

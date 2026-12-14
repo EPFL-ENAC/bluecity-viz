@@ -85,3 +85,19 @@ def test_the_app_does_not_start_open_in_production():
     result = _run_app("import app.main")
     assert result.returncode != 0
     assert "API_KEY is empty" in result.stderr
+
+
+def test_the_docs_are_off_in_production():
+    code = (
+        "from fastapi.testclient import TestClient\n"
+        "from app.main import app\n"
+        "client = TestClient(app)\n"
+        "paths = ['/docs', '/redoc', '/openapi.json', '/health']\n"
+        "print([client.get(p).status_code for p in paths])\n"
+    )
+    result = _run_app(code, ENVIRONMENT="production", API_KEY="s3cret")
+    assert result.stdout.strip().endswith("[404, 404, 404, 200]"), result.stderr
+
+
+def test_the_docs_are_there_in_development(client):
+    assert client.get("/docs").status_code == 200
