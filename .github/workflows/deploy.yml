@@ -20,10 +20,6 @@ jobs:
     secrets:
       token: ${{ secrets.CD_TOKEN }}
     with:
-      # v5 scans each image by default and stops the deploy on a HIGH or
-      # CRITICAL finding with a fix. On 14.12.2026 the deployed images have
-      # 46 on the backend image and 13 on the frontend image. The scan stays off until they are fixed.
-      skip_vulnerability_scan: true
       ORG: epfl-bluecity
       REPO: bluecity-viz
       build_context: '["./backend", "./frontend"]'
