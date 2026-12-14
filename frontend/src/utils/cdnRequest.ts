@@ -27,9 +27,14 @@ import type { RequestParameters, ResourceType } from 'maplibre-gl'
  * the browser first sends an OPTIONS with no key, and the CDN refuses it. So
  * the key has to be in the url until the CDN answers OPTIONS. Then this file
  * is the only one to change.
+ *
+ * The nginx of the CDN compares the raw text of the url, it does not decode it.
+ * So the signs of a base64 key (`=`, `/`, `+`) must stay as they are. They are
+ * allowed in a query string.
  */
 export function cdnUrl(url: string, key: string | null): string {
-  return `${url}?apikey=${encodeURIComponent(key ?? '')}`
+  const escaped = encodeURIComponent(key ?? '').replace(/%(3D|2F|2B)/g, decodeURIComponent)
+  return `${url}?apikey=${escaped}`
 }
 
 /** Our own backend, so the key never goes in a header to another host. */
