@@ -14,8 +14,17 @@
  *
  * In dev `baseUrl` is `/geodata`, the files are read from the checkout and no
  * key is needed, so this only ever fires in production.
+ *
+ * A map also asks our own backend for one layer (the habitat density). That
+ * request has the same key, in a header.
  */
 import type { RequestParameters, ResourceType } from 'maplibre-gl'
+
+/** Our own backend, so the key never goes in a header to another host. */
+function isBackend(url: string): boolean {
+  const { origin, pathname } = new URL(url, window.location.href)
+  return origin === window.location.origin && pathname.startsWith('/api/v1/')
+}
 
 /** The key is read on every request: the map outlives the dialog that sets it. */
 export function cdnRequest(
@@ -26,6 +35,8 @@ export function cdnRequest(
     if (tile || url.includes('/bluecity/')) {
       return { url: `${url}?apikey=${apiKey() ?? ''}`, credentials: 'include' }
     }
+    const key = apiKey()
+    if (key && isBackend(url)) return { url, headers: { 'X-API-Key': key } }
     return { url }
   }
 }

@@ -5,6 +5,7 @@ import ScenarioDock from '@/components/dock/ScenarioDock.vue'
 import AreaPickerOverlay from '@/components/map/AreaPickerOverlay.vue'
 import GraphOverlay from '@/components/map/GraphOverlay.vue'
 import { useMapLogic } from '@/composables/useMapLogic'
+import { useApiKeyStore } from '@/stores/apiKey'
 import { useCVRPStore } from '@/stores/cvrp'
 import { useScenarioStore, type StreetRef } from '@/stores/scenario'
 import { useTrafficAnalysisStore } from '@/stores/trafficAnalysis'
@@ -16,12 +17,15 @@ const { map, parameters, center, zoom, syncAllLayersVisibility, layersStore } = 
 const trafficStore = useTrafficAnalysisStore()
 const cvrpStore = useCVRPStore()
 const scenarioStore = useScenarioStore()
+const apiKeyStore = useApiKeyStore()
 
 const anyToolOpen = computed(() => scenarioStore.isOpen)
 
 // The graph overlay pulls the 6 MB road network, so it is only mounted once a
 // tool asks for it. Once mounted it stays: its maplibre layers cost nothing
 // when no tool is open, and remounting would re-tile the source for nothing.
+// The overlay and the dock call the backend as soon as they are mounted, so
+// both wait for the key: a tool left open is there at load, before the dialog.
 const graphMounted = ref(false)
 watch(
   anyToolOpen,
@@ -98,12 +102,16 @@ watch(
     </MapLibreMap>
 
     <!-- The street graph, the result, the routes, the hover card and the editor -->
-    <GraphOverlay v-if="graphMounted" ref="graphOverlay" :class="{ 'is-docked': anyToolOpen }" />
+    <GraphOverlay
+      v-if="graphMounted && apiKeyStore.hasApiKey"
+      ref="graphOverlay"
+      :class="{ 'is-docked': anyToolOpen }"
+    />
 
     <!-- The scenario workbench, on the right edge of the map -->
     <AreaPickerOverlay v-if="trafficStore.pickMode" />
 
-    <div v-if="anyToolOpen" class="dock">
+    <div v-if="anyToolOpen && apiKeyStore.hasApiKey" class="dock">
       <ScenarioDock @hover-route="hoverRoute" @focus="focusStreets" />
     </div>
   </div>

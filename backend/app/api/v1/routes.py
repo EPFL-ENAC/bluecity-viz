@@ -4,7 +4,7 @@ import logging
 import traceback
 from typing import Callable, List, Optional
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel
 
 from app.config import settings
@@ -18,6 +18,7 @@ from app.models.route import (
     RouteRequest,
     RouteResponse,
 )
+from app.rate_limit import rate_limit
 from app.services.area_graph import AreaNotReady, NoPopulationData
 from app.services.area_registry import AreaNotLoaded
 from app.services.graph_export import habitat_geojson
@@ -162,6 +163,7 @@ def calculate_routes(request: RouteRequest):
     "/recalculate",
     response_model=None,
     responses={200: {"model": RecalculateResponse}},
+    dependencies=[Depends(rate_limit("recalculate"))],
 )
 def recalculate_routes(request: RecalculateRequest) -> dict:
     """
@@ -208,6 +210,7 @@ def recalculate_routes(request: RecalculateRequest) -> dict:
     "/baseline",
     response_model=None,
     responses={200: {"model": BaselineResponse}},
+    dependencies=[Depends(rate_limit("baseline"))],
 )
 def get_baseline(
     request: Request,

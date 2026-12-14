@@ -11,7 +11,6 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 
 from app.api.v1 import areas as areas_router
 from app.api.v1 import cvrp as cvrp_router
@@ -190,11 +189,6 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 app.include_router(routes.router, prefix="/api/v1", dependencies=[Depends(require_api_key)])
 app.include_router(areas_router.router, prefix="/api/v1", dependencies=[Depends(require_api_key)])
 app.include_router(cvrp_router.router, prefix="/api/v1", dependencies=[Depends(require_api_key)])
-
-# Mount static data directory for serving GeoJSON files
-data_dir = Path(__file__).parent.parent / "data"
-if data_dir.exists():
-    app.mount("/data", StaticFiles(directory=str(data_dir)), name="data")
 
 
 @app.get("/")

@@ -38,6 +38,17 @@ describe('cdnRequest', () => {
     }
   })
 
+  it('sends the key to our backend in a header', () => {
+    const url = `${window.location.origin}/api/v1/routes/habitat-geojson`
+    expect(transform(url, SOURCE)).toEqual({ url, headers: { 'X-API-Key': 'KEY' } })
+    expect(cdnRequest(() => null)(url, SOURCE)).toEqual({ url })
+  })
+
+  it('never sends the header to another host', () => {
+    const url = 'https://example.org/api/v1/routes/habitat-geojson'
+    expect(transform(url, SOURCE)).toEqual({ url })
+  })
+
   it('reads the key when the request is made, not when the map is built', () => {
     let key = ''
     const late = cdnRequest(() => key)

@@ -28,11 +28,6 @@ export default defineConfig({
       '^/api/.*': {
         target: `http://127.0.0.1:${backendPort}`,
         changeOrigin: true
-      },
-      '^/data.*': {
-        target: `http://127.0.0.1:${backendPort}/data`,
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/data/, '')
       }
     }
   },

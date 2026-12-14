@@ -10,7 +10,7 @@ from app.config import settings
 async def require_api_key(x_api_key: Optional[str] = Header(default=None)) -> None:
     """Reject the request when the X-API-Key header does not match settings.api_key.
 
-    Disabled when api_key is empty, which is the default for local dev.
+    Disabled when api_key is empty. The settings only allow that in development.
     """
     if not settings.api_key:
         return

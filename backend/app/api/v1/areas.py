@@ -4,7 +4,7 @@ import logging
 from typing import Optional
 
 import anyio.to_thread
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from app.config import settings
 from app.models.area import (
@@ -14,6 +14,7 @@ from app.models.area import (
     AreaLimits,
     AreaPreview,
 )
+from app.rate_limit import rate_limit
 from app.services import area_builder
 from app.services.area_builder import AreaRejected, AreaSpec, CircleSpec, MunicipalitySpec
 from app.services.area_graph import AreaGraph, AreaNotReady
@@ -127,7 +128,12 @@ def preview_area(request: AreaCreateRequest):
     return area_builder.preview(_store(), _spec(request))
 
 
-@router.post("", response_model=AreaInfo, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=AreaInfo,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit("areas"))],
+)
 async def create_area(request: AreaCreateRequest):
     """Build the routing graph of a shape, or return it if it is already loaded.
 

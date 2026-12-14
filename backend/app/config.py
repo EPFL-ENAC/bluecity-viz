@@ -1,12 +1,23 @@
 """Configuration settings."""
 
+from typing import Literal, Self
+
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     """Application settings."""
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    # A settings error is printed at startup, so it must not show the values.
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", hide_input_in_errors=True
+    )
+
+    # Production is the default, so a deployment that forgets to set anything
+    # refuses to start instead of running open. The Makefiles and the tests set
+    # ENVIRONMENT=development.
+    environment: Literal["development", "production"] = "production"
 
     app_name: str = "BlueCity Traffic Analysis API"
     app_version: str = "0.2.0"
@@ -79,11 +90,27 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
     ]
 
-    # Shared key checked on /api/v1 endpoints. Empty means no auth.
+    # Shared key checked on /api/v1 endpoints. Empty means no auth, and that is
+    # only allowed in development.
     api_key: str = ""
+
+    # Calls per minute, for one client IP, on the endpoints that cost CPU.
+    # 0 turns a limit off. A workshop room can share one IP, so keep them wide.
+    rate_limit_areas: int = 20
+    rate_limit_recalculate: int = 60
+    rate_limit_baseline: int = 120
+    rate_limit_cvrp_solve: int = 10
 
     # Root log level (DEBUG, INFO, WARNING, ...).
     log_level: str = "INFO"
+
+    @model_validator(mode="after")
+    def _production_needs_a_key(self) -> Self:
+        if self.environment == "production" and not self.api_key.strip():
+            raise ValueError(
+                "API_KEY is empty. Set it, or set ENVIRONMENT=development to run without a key."
+            )
+        return self
 
 
 settings = Settings()

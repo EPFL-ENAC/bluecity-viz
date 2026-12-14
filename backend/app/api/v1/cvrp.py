@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.models.cvrp import CVRPRequest, CVRPSolveResponse, WasteType
+from app.rate_limit import rate_limit
 from app.services.cvrp_service import CVRPService
 
 router = APIRouter(prefix="/cvrp", tags=["cvrp"])
@@ -32,7 +33,11 @@ async def get_centroids(
     return service.get_centroids_geojson(waste_type)
 
 
-@router.post("/solve", response_model=CVRPSolveResponse)
+@router.post(
+    "/solve",
+    response_model=CVRPSolveResponse,
+    dependencies=[Depends(rate_limit("cvrp_solve"))],
+)
 async def solve_cvrp(
     request: CVRPRequest,
     service: CVRPService = Depends(get_cvrp_service),
