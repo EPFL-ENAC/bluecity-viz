@@ -25,6 +25,11 @@ RUN mkdir -p /app
 
 COPY --from=build-stage /app/dist /app
 COPY nginx.conf /etc/nginx/nginx.conf
+
+# Security updates of Alpine, the base image is often late. After the code on
+# purpose: higher up, the build cache would keep an old result.
+RUN apk upgrade --no-cache
+
 EXPOSE 80
 
 CMD ["nginx", "-g", "daemon off;"]
