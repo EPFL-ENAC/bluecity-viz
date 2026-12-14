@@ -6,13 +6,17 @@ frees its megabytes too.
 """
 
 import hashlib
+import json
 import logging
 import threading
 from typing import Callable, Dict, Tuple
 
-import orjson
-
 logger = logging.getLogger(__name__)
+
+
+def dump_json(payload: object) -> bytes:
+    """Compact UTF-8 JSON. A NaN raises: it is a bug, and no JSON parser reads it."""
+    return json.dumps(payload, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
 
 
 class PayloadCache:
@@ -30,7 +34,7 @@ class PayloadCache:
             with self._lock:
                 hit = self._items.get(key)
                 if hit is None:
-                    data = orjson.dumps(build())
+                    data = dump_json(build())
                     etag = '"' + hashlib.blake2b(data, digest_size=16).hexdigest() + '"'
                     hit = (data, etag)
                     self._items[key] = hit

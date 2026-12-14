@@ -2,3 +2,10 @@ allowBuilds:
   '@parcel/watcher': true
   '@vaadin/vaadin-usage-statistics': false
   esbuild: true
+# Only for security fixes the parent packages don't allow yet. Dev tools only,
+# nothing here reaches the browser. Drop a line when the parent moves.
+overrides:
+  # eslint and typescript-eslint
+  'minimatch@^10': ^11.0.8
+  # js-beautify, from @vue/test-utils
+  'glob@^13': ^14.0.6

@@ -5,7 +5,6 @@ import traceback
 from typing import Callable, List, Optional
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
-from fastapi.responses import ORJSONResponse
 from pydantic import BaseModel
 
 from app.config import settings
@@ -23,7 +22,7 @@ from app.services.area_graph import AreaNotReady, NoPopulationData
 from app.services.area_registry import AreaNotLoaded
 from app.services.graph_export import habitat_geojson
 from app.services.graph_service import GraphService
-from app.services.payload_cache import PayloadCache
+from app.services.payload_cache import PayloadCache, dump_json
 
 logger = logging.getLogger(__name__)
 
@@ -193,7 +192,7 @@ def recalculate_routes(request: RecalculateRequest) -> dict:
         headers = {
             "Server-Timing": ", ".join(f"{name};dur={ms:.1f}" for name, ms in phases.items())
         }
-        return ORJSONResponse(result, headers=headers)
+        return Response(dump_json(result), media_type="application/json", headers=headers)
     except HTTPException:
         raise
     except AreaNotReady as e:

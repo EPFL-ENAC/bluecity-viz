@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 # gives exactly the same values.
 # 50 sources per chunk measured best: 20 was 10 % slower overall without
 # cutting the worst latency spike, which comes from elsewhere (numpy and
-# orjson also hold the GIL).
+# json also hold the GIL).
 SOURCE_CHUNK = 50
 
 
