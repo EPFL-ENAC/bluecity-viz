@@ -11,7 +11,6 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 
 from app.api.v1 import areas as areas_router
 from app.api.v1 import cvrp as cvrp_router
@@ -152,11 +151,16 @@ async def lifespan(app: FastAPI):
     logger.info("Shutting down...")
 
 
+# The API docs are for development only. Without openapi_url, /docs and /redoc
+# are off too.
+docs_urls = {} if settings.environment == "development" else {"openapi_url": None}
+
 app = FastAPI(
     title=settings.app_name,
     description="API for traffic network analysis and route optimization",
     version=settings.app_version,
     lifespan=lifespan,
+    **docs_urls,
 )
 
 # Services live on the app state so tests can swap them.
@@ -191,11 +195,6 @@ app.include_router(routes.router, prefix="/api/v1", dependencies=[Depends(requir
 app.include_router(areas_router.router, prefix="/api/v1", dependencies=[Depends(require_api_key)])
 app.include_router(cvrp_router.router, prefix="/api/v1", dependencies=[Depends(require_api_key)])
 
-# Mount static data directory for serving GeoJSON files
-data_dir = Path(__file__).parent.parent / "data"
-if data_dir.exists():
-    app.mount("/data", StaticFiles(directory=str(data_dir)), name="data")
-
 
 @app.get("/")
 async def root():
@@ -203,7 +202,6 @@ async def root():
     return {
         "status": "ok",
         "service": "BlueCity Traffic Analysis API",
-        "version": settings.app_version,
     }
 
 

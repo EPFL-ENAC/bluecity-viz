@@ -512,6 +512,14 @@ def _calculate_edge_loads(
 # ---------------------------------------------------------------------------
 
 
+class CVRPNotReady(Exception):
+    """The waste tool has no graph on this server."""
+
+
+class WasteTypeNotAvailable(Exception):
+    """No collection points are loaded for this waste type."""
+
+
 class CVRPService:
     """Orchestrates CVRP solving for waste collection routing."""
 
@@ -601,13 +609,11 @@ class CVRPService:
         CVRP pipeline (distance matrix, model, solve, routing) in a thread pool.
         """
         if self._graph_service is None or self._graph_service.graph is None:
-            raise RuntimeError("Graph not loaded")
+            raise CVRPNotReady("The waste tool is not ready on this server")
 
         waste_type = request.waste_type
         if waste_type not in self._node_dfs:
-            raise ValueError(
-                f"Waste type '{waste_type}' not available. Available: {list(self._node_dfs.keys())}"
-            )
+            raise WasteTypeNotAvailable(f"Waste type '{waste_type}' is not available")
 
         t_start = time.perf_counter()
 

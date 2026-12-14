@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/http'
 import type { EdgeUsageStats } from '@/stores/trafficAnalysis'
 
 // Relative in dev too: vite proxies /api to this checkout's own backend, whose
@@ -118,7 +119,7 @@ export class ApiError extends Error {
  * (od_pairs above the max, for one), and as an object with a code when the
  * UI has to react (an area that is not loaded any more).
  */
-async function throwHttpError(response: Response, what: string): Promise<never> {
+export async function throwHttpError(response: Response, what: string): Promise<never> {
   let detail: unknown = null
   try {
     detail = (await response.json())?.detail
@@ -147,7 +148,7 @@ async function throwHttpError(response: Response, what: string): Promise<never> 
 }
 
 export async function fetchGraphInfo(areaId?: string | null): Promise<GraphInfo> {
-  const response = await fetch(`${API_BASE_URL}/graph-info${areaQuery(areaId)}`)
+  const response = await apiFetch(`${API_BASE_URL}/graph-info${areaQuery(areaId)}`)
   if (!response.ok) await throwHttpError(response, 'Failed to fetch graph info')
   return response.json()
 }
@@ -183,7 +184,7 @@ export async function fetchBaseline(
   const query = params.toString()
   const url = `${API_BASE_URL}/baseline${query ? `?${query}` : ''}`
 
-  const response = await fetch(url)
+  const response = await apiFetch(url)
   if (!response.ok) await throwHttpError(response, 'Failed to fetch baseline')
   return response.json()
 }
@@ -216,7 +217,7 @@ export async function recalculateRoutes(
     areaId?: string | null
   }
 ): Promise<RecalculateResponse> {
-  const response = await fetch(`${API_BASE_URL}/recalculate`, {
+  const response = await apiFetch(`${API_BASE_URL}/recalculate`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -357,14 +358,14 @@ export function areaKey(area: AreaSelection | null): string {
 }
 
 export async function fetchAreaLimits(): Promise<AreaLimits> {
-  const response = await fetch(`${AREAS_BASE_URL}/limits`)
+  const response = await apiFetch(`${AREAS_BASE_URL}/limits`)
   if (!response.ok) await throwHttpError(response, 'Failed to fetch the area limits')
   return response.json()
 }
 
 /** Exact counts and connectivity for a shape. Builds nothing. */
 export async function previewArea(area: AreaSelection): Promise<AreaPreview> {
-  const response = await fetch(`${AREAS_BASE_URL}/preview`, {
+  const response = await apiFetch(`${AREAS_BASE_URL}/preview`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: areaBody(area)
@@ -375,7 +376,7 @@ export async function previewArea(area: AreaSelection): Promise<AreaPreview> {
 
 /** Build the routing graph of an area. Takes a few seconds the first time. */
 export async function createArea(area: AreaSelection): Promise<AreaInfo> {
-  const response = await fetch(AREAS_BASE_URL, {
+  const response = await apiFetch(AREAS_BASE_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: areaBody(area)
@@ -386,21 +387,21 @@ export async function createArea(area: AreaSelection): Promise<AreaInfo> {
 
 /** One loaded area. Polled until `ready`, a 404 means it was evicted. */
 export async function fetchArea(areaId: string): Promise<AreaInfo> {
-  const response = await fetch(`${AREAS_BASE_URL}/${encodeURIComponent(areaId)}`)
+  const response = await apiFetch(`${AREAS_BASE_URL}/${encodeURIComponent(areaId)}`)
   if (!response.ok) await throwHttpError(response, 'Failed to fetch the area')
   return response.json()
 }
 
 /** The betweenness of every street of an area, there before its trips. */
 export async function fetchAreaBetweenness(areaId: string): Promise<AreaBetweennessRow[]> {
-  const response = await fetch(`${AREAS_BASE_URL}/${encodeURIComponent(areaId)}/betweenness`)
+  const response = await apiFetch(`${AREAS_BASE_URL}/${encodeURIComponent(areaId)}/betweenness`)
   if (!response.ok) await throwHttpError(response, 'Failed to fetch the area betweenness')
   return response.json()
 }
 
 /** The streets of an area. */
 export async function fetchAreaEdges(areaId: string): Promise<EdgeGeometry[]> {
-  const response = await fetch(`${AREAS_BASE_URL}/${encodeURIComponent(areaId)}/edges`)
+  const response = await apiFetch(`${AREAS_BASE_URL}/${encodeURIComponent(areaId)}/edges`)
   if (!response.ok) await throwHttpError(response, 'Failed to fetch the area streets')
   return response.json()
 }

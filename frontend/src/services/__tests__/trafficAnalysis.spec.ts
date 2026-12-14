@@ -12,6 +12,7 @@ import {
   previewArea,
   recalculateRoutes
 } from '@/services/trafficAnalysis'
+import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // A minimal response, enough for the service: it only reads ok and json().
@@ -40,6 +41,8 @@ function calledBody(index = 0): Record<string, unknown> {
 
 describe('traffic analysis service', () => {
   beforeEach(() => {
+    // the key of the API comes from a store
+    setActivePinia(createPinia())
     vi.stubGlobal('fetch', vi.fn())
   })
 

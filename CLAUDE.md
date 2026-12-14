@@ -31,7 +31,7 @@ pnpm run schema     # Regenerate frontend/schema/parameters.schema.json from Typ
 
 ### Backend (from `backend/`)
 ```bash
-uv run python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload  # dev server
+ENVIRONMENT=development uv run python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload  # dev server
 uv run pytest                      # unit tests (synthetic graph, no data needed)
 uv run ruff check --no-fix app tests scripts   # lint
 uv run ruff format app tests scripts           # format
@@ -206,11 +206,24 @@ Backend settings are in `backend/app/config.py` (pydantic-settings, reads `.env`
 - `GRAPH_PATH` — the Lausanne GraphML, for the waste tool only (default: `data/lausanne.graphml`)
 - `SWISS_GRAPH_DIR` — the Swiss road graph store every area is cut from (default: `data/swiss_graph`)
 - `CORS_ORIGINS` — JSON list of allowed browser origins (default: the local dev ones)
-- `API_KEY` — shared key checked on `/api/v1/*` via `X-API-Key` (empty = no auth)
+- `ENVIRONMENT` — `production` (default) or `development`. In production the
+  backend does not start without `API_KEY`, and `/docs` is off. The Makefiles
+  set `development`.
+- `API_KEY` — shared key checked on `/api/v1/*` via `X-API-Key`. Empty = no
+  auth, in development only. It is the same key as the CDN, the user types one.
+- `RATE_LIMIT_AREAS`, `RATE_LIMIT_RECALCULATE`, `RATE_LIMIT_BASELINE`,
+  `RATE_LIMIT_CVRP_SOLVE` — calls per minute and per client IP (0 = no limit),
+  see `app/rate_limit.py`. Behind a proxy, uvicorn needs `FORWARDED_ALLOW_IPS`
+  to see the real IP.
+
+An error the code does not expect goes to the handler in `main.py`, which logs
+it and answers a plain 500. Don't send `str(e)` to the client.
 
 The frontend always calls the backend on a relative `/api/v1/...` path. In dev,
-`frontend/vite.config.ts` proxies `/api` and `/data` to `127.0.0.1:$BACKEND_PORT`,
-so each checkout talks to its own backend.
+`frontend/vite.config.ts` proxies `/api` to `127.0.0.1:$BACKEND_PORT`,
+so each checkout talks to its own backend. Call it with `apiFetch`
+(`services/http.ts`), which adds the key. A CDN url is built with `cdnUrl`
+(`utils/cdnRequest.ts`).
 
 ## Dev servers and worktrees
 

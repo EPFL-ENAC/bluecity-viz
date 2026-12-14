@@ -11,10 +11,14 @@ needed.
 
 import asyncio
 import logging
+import os
 import sys
 from pathlib import Path
 
 import osmnx as ox
+
+# A local script, no API key needed. Set before the app import.
+os.environ.setdefault("ENVIRONMENT", "development")
 
 from app.config import settings
 from app.models.cvrp import CVRPRequest

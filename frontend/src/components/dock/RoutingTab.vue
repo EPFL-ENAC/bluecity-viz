@@ -244,6 +244,8 @@ async function calculateRoutes() {
     // for it now, say so instead of failing quietly.
     if (error instanceof ApiError && error.code === 'area_not_ready') {
       calculateError.value = 'This area is still routing its trips. Calculate again in a moment.'
+    } else if (error instanceof ApiError && error.code === 'rate_limited') {
+      calculateError.value = error.message
     } else {
       console.error('Failed to calculate routes:', error)
     }

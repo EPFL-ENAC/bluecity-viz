@@ -6,6 +6,10 @@ SOURCES = app tests scripts
 # exports BACKEND_PORT, the main checkout keeps 8000.
 BACKEND_PORT ?= 8000
 
+# No API key needed on a laptop. The default of the app is production, which
+# refuses to start without API_KEY.
+export ENVIRONMENT ?= development
+
 help:
 	@echo "BlueCity Backend Makefile"
 	@echo ""
