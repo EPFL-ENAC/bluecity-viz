@@ -11,6 +11,7 @@
 import { baseUrl } from '@/config/layerTypes'
 import { normaliseIds } from '@/services/trafficAnalysis'
 import { useApiKeyStore } from '@/stores/apiKey'
+import { cdnUrl } from '@/utils/cdnRequest'
 
 const isDev = import.meta.env.DEV
 
@@ -35,7 +36,7 @@ export interface CommuneIndex {
 function indexUrl(): string {
   const url = `${baseUrl}/swiss_communes.json`
   if (isDev) return url
-  return `${url}?apikey=${useApiKeyStore().apiKey}`
+  return cdnUrl(url, useApiKeyStore().apiKey)
 }
 
 let cached: Promise<CommuneIndex | null> | null = null

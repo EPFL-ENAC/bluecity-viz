@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useApiKeyStore } from '@/stores/apiKey'
+import { cdnUrl } from '@/utils/cdnRequest'
 import { onMounted, ref } from 'vue'
 
 const emit = defineEmits(['apiKeySaved'])
@@ -19,12 +20,9 @@ async function testApiKey(keyToTest: string): Promise<boolean> {
 
   try {
     // Test if the key works by making a small request
-    const url = 'https://enacit4r-cdn.epfl.ch/bluecity/test.json' + '?apikey=' + keyToTest
-    const response = await fetch(url, {
-      // headers: {
-      //   'X-Api-Key': keyToTest
-      // }
-    })
+    const response = await fetch(
+      cdnUrl('https://enacit4r-cdn.epfl.ch/bluecity/test.json', keyToTest)
+    )
 
     if (!response.ok) {
       throw new Error('Invalid API key')
@@ -97,6 +95,8 @@ function forceValidate() {
         <v-text-field
           v-model="apiKey"
           label="API Key"
+          type="password"
+          autocomplete="off"
           hide-details="auto"
           variant="outlined"
           @keyup.enter="saveApiKey"
