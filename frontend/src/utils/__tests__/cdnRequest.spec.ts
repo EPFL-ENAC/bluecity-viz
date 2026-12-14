@@ -39,8 +39,15 @@ describe('cdnRequest', () => {
   })
 
   it('escapes the key, so it cannot add a parameter', () => {
-    expect(cdnUrl(ARCHIVE, 'a&b=c #d')).toBe(`${ARCHIVE}?apikey=a%26b%3Dc%20%23d`)
+    expect(cdnUrl(ARCHIVE, 'a&b=c #d')).toBe(`${ARCHIVE}?apikey=a%26b=c%20%23d`)
     expect(cdnUrl(ARCHIVE, null)).toBe(`${ARCHIVE}?apikey=`)
+  })
+
+  it('keeps a base64 key as it is, the CDN does not decode the url', () => {
+    const url = cdnUrl(ARCHIVE, 'ab+c/d3==')
+    expect(url).toBe(`${ARCHIVE}?apikey=ab+c/d3==`)
+    // and the browser does not change it when it sends the request
+    expect(new URL(url).search).toBe('?apikey=ab+c/d3==')
   })
 
   it('sends the key to our backend in a header', () => {
