@@ -16,13 +16,14 @@ FastAPI backend for traffic analysis and route optimization with edge removal ca
 # Install dependencies with uv
 uv sync
 
-# Run the development server
-uv run python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+# Run the development server. Without ENVIRONMENT=development the backend
+# wants an API_KEY and does not start.
+ENVIRONMENT=development uv run python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 The API will be available at `http://localhost:8000`
 
-API documentation (Swagger UI): `http://localhost:8000/docs`
+API documentation (Swagger UI), in development only: `http://localhost:8000/docs`
 
 ## The model
 
