@@ -1,0 +1,6 @@
+# Read by the Trivy scan of the deploy action. It stops the deploy when an
+# image has a HIGH or CRITICAL vulnerability.
+vulnerability:
+  # Count only the ones that have a fix. For the others we can't do anything
+  # but wait for Debian or Alpine, and the deploy would stay blocked.
+  ignore-unfixed: true
