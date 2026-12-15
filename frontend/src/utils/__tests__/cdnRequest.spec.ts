@@ -1,4 +1,4 @@
-import { cdnRequest } from '@/utils/cdnRequest'
+import { cdnRequest, cdnUrl } from '@/utils/cdnRequest'
 import type { ResourceType } from 'maplibre-gl'
 import { describe, expect, it } from 'vitest'
 
@@ -36,6 +36,29 @@ describe('cdnRequest', () => {
     for (const url of ['https://tiles.openfreemap.org/planet/1/2/3.pbf', '/geodata/x.pmtiles']) {
       expect(transform(url, TILE)).toEqual({ url })
     }
+  })
+
+  it('escapes the key, so it cannot add a parameter', () => {
+    expect(cdnUrl(ARCHIVE, 'a&b=c #d')).toBe(`${ARCHIVE}?apikey=a%26b=c%20%23d`)
+    expect(cdnUrl(ARCHIVE, null)).toBe(`${ARCHIVE}?apikey=`)
+  })
+
+  it('keeps a base64 key as it is, the CDN does not decode the url', () => {
+    const url = cdnUrl(ARCHIVE, 'ab+c/d3==')
+    expect(url).toBe(`${ARCHIVE}?apikey=ab+c/d3==`)
+    // and the browser does not change it when it sends the request
+    expect(new URL(url).search).toBe('?apikey=ab+c/d3==')
+  })
+
+  it('sends the key to our backend in a header', () => {
+    const url = `${window.location.origin}/api/v1/routes/habitat-geojson`
+    expect(transform(url, SOURCE)).toEqual({ url, headers: { 'X-API-Key': 'KEY' } })
+    expect(cdnRequest(() => null)(url, SOURCE)).toEqual({ url })
+  })
+
+  it('never sends the header to another host', () => {
+    const url = 'https://example.org/api/v1/routes/habitat-geojson'
+    expect(transform(url, SOURCE)).toEqual({ url })
   })
 
   it('reads the key when the request is made, not when the map is built', () => {

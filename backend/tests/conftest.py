@@ -1,5 +1,10 @@
 """Shared fixtures: a small synthetic road network, no lausanne.graphml needed."""
 
+import os
+
+# Before the app import: the settings refuse to load with no key in production.
+os.environ["ENVIRONMENT"] = "development"
+
 import networkx as nx
 import numpy as np
 import osmnx as ox
@@ -9,6 +14,7 @@ from fastapi.testclient import TestClient
 from shapely.geometry import LineString, box
 
 from app.config import settings
+from app.rate_limit import limiter
 from app.services.area_graph import AreaGraph
 from app.services.cvrp_graph import networkx_to_igraph_with_indices
 from app.services.cvrp_service import DEPOT_LAT, DEPOT_LON, CVRPService
@@ -102,6 +108,12 @@ def build_node_df(graph: nx.MultiDiGraph, idx_maps: dict) -> pd.DataFrame:
             "node_ig": [idx_maps["node_nx_to_ig"][n] for n in nodes],
         }
     )
+
+
+@pytest.fixture(autouse=True)
+def fresh_rate_limits():
+    """Every test comes from the same IP, so start each one at zero."""
+    limiter.clear()
 
 
 @pytest.fixture(scope="session")

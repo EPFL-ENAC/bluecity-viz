@@ -1,3 +1,5 @@
+import { apiFetch } from '@/services/http'
+import { throwHttpError } from '@/services/trafficAnalysis'
 import type { FeatureCollection } from 'geojson'
 
 // Relative in dev too: vite proxies /api to this checkout's own backend, whose
@@ -39,22 +41,17 @@ export interface CVRPSolveResponse {
 }
 
 export async function solveCVRP(req: CVRPRequest): Promise<CVRPSolveResponse> {
-  const response = await fetch(`${API_BASE_URL}/solve`, {
+  const response = await apiFetch(`${API_BASE_URL}/solve`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(req)
   })
-  if (!response.ok) {
-    const detail = await response.json().catch(() => ({ detail: response.statusText }))
-    throw new Error(detail.detail ?? 'CVRP solve failed')
-  }
+  if (!response.ok) await throwHttpError(response, 'Failed to solve')
   return response.json()
 }
 
 export async function fetchCVRPCentroids(wasteType: string): Promise<FeatureCollection> {
-  const response = await fetch(`${API_BASE_URL}/centroids?waste_type=${wasteType}`)
-  if (!response.ok) {
-    throw new Error(`Failed to fetch centroids for ${wasteType}`)
-  }
+  const response = await apiFetch(`${API_BASE_URL}/centroids?waste_type=${wasteType}`)
+  if (!response.ok) await throwHttpError(response, `Failed to fetch centroids for ${wasteType}`)
   return response.json()
 }

@@ -10,6 +10,7 @@
 
 import { baseUrl } from '@/config/layerTypes'
 import { useApiKeyStore } from '@/stores/apiKey'
+import { cdnUrl } from '@/utils/cdnRequest'
 
 const isDev = import.meta.env.DEV
 
@@ -49,7 +50,7 @@ export function mPerDegLon(lat: number): number {
 function densityUrl(): string {
   const url = `${baseUrl}/swiss_graph_density.json`
   if (isDev) return url
-  return `${url}?apikey=${useApiKeyStore().apiKey}`
+  return cdnUrl(url, useApiKeyStore().apiKey)
 }
 
 let cached: Promise<Density | null> | null = null

@@ -6,8 +6,12 @@ Run from backend/ directory:
 
 import asyncio
 import logging
+import os
 import sys
 from pathlib import Path
+
+# A local script, no API key needed. Set before the app import.
+os.environ.setdefault("ENVIRONMENT", "development")
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 

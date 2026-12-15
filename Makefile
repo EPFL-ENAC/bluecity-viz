@@ -11,6 +11,10 @@
 # only applies when the environment does not already set one.
 BACKEND_PORT ?= 8000
 
+# No API key needed on a laptop. The default of the backend is production,
+# which refuses to start without API_KEY.
+export ENVIRONMENT ?= development
+
 .PHONY: help dev build install clean upload-frontend-geodata list-geodata check-bucket-env check-geodata clean-geodata
 
 help: ## Show this help message

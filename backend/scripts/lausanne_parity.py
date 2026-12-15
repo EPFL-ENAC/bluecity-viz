@@ -23,6 +23,7 @@ the raw edge count.
 
 import argparse
 import collections
+import os
 import sys
 from pathlib import Path
 
@@ -31,6 +32,9 @@ import osmnx as ox
 import pyarrow.parquet as pq
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+# A local script, no API key needed. Set before the app import.
+os.environ.setdefault("ENVIRONMENT", "development")
 
 from app.services.area_builder import CircleSpec, select  # noqa: E402
 from app.services.graph_store import GraphStore, distance_m  # noqa: E402

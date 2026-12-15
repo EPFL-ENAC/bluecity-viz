@@ -24,7 +24,6 @@ dependencies = [
     # separate job, so we stay under it for now.
     "pyvrp>=0.13.3,<0.14",
     "scikit-learn>=1.8.0",
-    "orjson>=3.12.0",
     "pyarrow>=25.0.1",
 ]
 
