@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.6.1](https://github.com/EPFL-ENAC/bluecity-viz/compare/v0.6.0...v0.6.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deploy:** update the system packages of the images ([c442af1](https://github.com/EPFL-ENAC/bluecity-viz/commit/c442af1438cc402c6ceb8fa5a9594dda66decd41))
+* **deploy:** update the system packages of the images ([760c358](https://github.com/EPFL-ENAC/bluecity-viz/commit/760c35875b26845ccafa90336470578d3d36265d))
+* **deps:** update the packages with a known vulnerability ([c933312](https://github.com/EPFL-ENAC/bluecity-viz/commit/c933312e3bb22af84e4882235bd7cbaade89b38e))
+* **frontend:** build the CDN url with the key in one place ([f8c2287](https://github.com/EPFL-ENAC/bluecity-viz/commit/f8c2287ba6e9f265c7c15031ce61d46b2ab16633))
+* **frontend:** send a base64 key to the CDN as it is ([4d10822](https://github.com/EPFL-ENAC/bluecity-viz/commit/4d10822f74ad482d3f615df5c508a89832378a48))
+* **frontend:** send a base64 key to the CDN as it is ([25b40fb](https://github.com/EPFL-ENAC/bluecity-viz/commit/25b40fb28a9f73636852fef0444d240cb7e0edbd))
+* **security:** ask for the API key by default and limit the heavy calls ([c2e8865](https://github.com/EPFL-ENAC/bluecity-viz/commit/c2e88658d2ac4d81a25fd67efc9e0e1df7feb5dc))
+* **security:** compare the API key in constant time ([061bd4a](https://github.com/EPFL-ENAC/bluecity-viz/commit/061bd4a2fc9b1074dc53c03b47d1c9f0890902f5))
+* **security:** fix the findings of the security review ([ac7cf1e](https://github.com/EPFL-ENAC/bluecity-viz/commit/ac7cf1eea56915c998adb9f007c1239dbd75b3aa))
+* **security:** stop giving internal details to the client ([a24e806](https://github.com/EPFL-ENAC/bluecity-viz/commit/a24e80611c3fee816700c84fb8d7fca3d1722897))
+
 ## [0.6.0](https://github.com/EPFL-ENAC/bluecity-viz/compare/v0.5.2...v0.6.0) (2026-10-05)
 
 
